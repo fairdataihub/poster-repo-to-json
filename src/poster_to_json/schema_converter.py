@@ -18,6 +18,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional
 
+from fairly.licenses import normalize as _fairly_license
 from tqdm import tqdm
 
 from . import version_linking
@@ -140,47 +141,20 @@ def conference_from_meeting(meeting: dict) -> Optional[dict]:
     return conference or None
 
 
-# Canonical forms for license identifiers the repositories report in varied
-# casing/spelling. Keyed by lowercased input.
-_LICENSE_ALIASES = {
-    "mit": "MIT", "mit-license": "MIT", "the-mit-license": "MIT",
-    "apache-2.0": "Apache-2.0", "apache2.0": "Apache-2.0", "apache 2.0": "Apache-2.0",
-    "gpl-3.0": "GPL-3.0", "gpl-3.0-only": "GPL-3.0", "gpl3": "GPL-3.0", "gplv3": "GPL-3.0",
-    "gpl-2.0": "GPL-2.0", "gpl-2.0-only": "GPL-2.0", "gpl2": "GPL-2.0",
-    "lgpl-3.0": "LGPL-3.0", "lgpl-2.1": "LGPL-2.1",
-    "bsd-2-clause": "BSD-2-Clause", "bsd-3-clause": "BSD-3-Clause",
-    "mpl-2.0": "MPL-2.0", "isc": "ISC", "unlicense": "Unlicense",
-    "cc0-1.0": "CC0-1.0", "cc-zero": "CC0-1.0", "cc0": "CC0-1.0", "zero": "CC0-1.0",
-}
-
-# Zenodo's own non-SPDX license categories — kept verbatim (lowercase).
-_ZENODO_CATEGORIES = frozenset({
-    "other-open", "other-pd", "other-nc", "other-closed", "other-at",
-})
-
-
 def _normalize_license_id(raw) -> Optional[str]:
     """Canonicalize a repository-declared license identifier.
 
-    Maps known aliases (mit-license -> MIT), canonicalizes CC/SPDX casing
-    (cc-by-4.0 -> CC-BY-4.0), keeps Zenodo other-* categories, and otherwise
-    returns the deposit's value verbatim (it is repository-controlled, so even
-    an unrecognized id is a real declaration). Returns None for empty input.
+    Uses the shared policy in ``fairly.licenses`` (aliases such as mit-license -> MIT,
+    CC/SPDX casing cc-by-4.0 -> CC-BY-4.0, Zenodo other-* categories kept as they
+    are). An unrecognized id is returned verbatim: it is repository-controlled, so it
+    is still a real declaration. Returns None for empty input.
     """
     if not raw or not isinstance(raw, str):
         return None
     s = raw.strip()
     if not s:
         return None
-    low = s.lower()
-    if low in _LICENSE_ALIASES:
-        return _LICENSE_ALIASES[low]
-    if low in _ZENODO_CATEGORIES:
-        return low
-    canon = re.sub(r"[\s_]+", "-", s).upper()
-    if canon.startswith("CC-") or canon.startswith("CC0"):
-        return canon
-    return s
+    return _fairly_license(s) or s
 
 
 def _zenodo_name_type(creator: Dict) -> str:

@@ -2,7 +2,7 @@
 """
 Batch normalize rightsList across all merged poster JSONs.
 
-Applies the enhanced normalize_rights_list from poster2json which:
+Applies normalize_rights_list from the shared license policy (fairly.licenses), which:
 - Collapses CC license variants to canonical SPDX dicts
 - Resolves CC URLs to SPDX identifiers
 - Converts bare strings to proper dict entries
@@ -19,8 +19,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-sys.path.insert(0, "/home/james/poster2json")
-from poster2json.normalize import normalize_rights_list
+from fairly.licenses import normalize_rights_list
 
 MERGED_DIR = Path("/home/james/corpus_output/merged")
 

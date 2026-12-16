@@ -107,9 +107,11 @@ its poster-derived content is stripped and `_license_blocked` is set. This runs 
 the merge step with content it is not licensed to redistribute. It can be disabled only by
 setting `MetadataMerger.ENFORCE_LICENSE = False` (internal runs).
 
-The policy definitions and logic (whitelist/blocklist, license-string normalization,
-`classify_license`, `strip_extracted_content`, `enforce_license`) live in
-`src/poster_to_json/license_policy.py`. License strings are normalized (fold
+The policy itself (whitelist/blocklist, license-string normalization, the classifier)
+has one copy, `fairly.licenses` in fair-ly-accurate (0.8.0 or later), shared with
+poster2json and envision-discovery. `src/poster_to_json/license_policy.py` imports it and
+adds only the poster part: which extracted fields are derivative content
+(`strip_extracted_content`) and `enforce_license`. License strings are normalized (fold
 case/spacing/punctuation + resolve aliases to canonical SPDX ids) before matching, so
 `CC BY 4.0` resolves to `CC-BY-4.0`.
 
