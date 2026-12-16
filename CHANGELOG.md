@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.42.2] - 2026-12-16
+
+### Changed
+- The creator name checks (`creator_name_is_junk`, `split_name_affiliation`,
+  `same_author` and their helpers) and the keyword splitter (`split_subject`) moved
+  to fair-ly-accurate 0.9.0 (`fairly.people`, `fairly.subjects`), so
+  envision-discovery cleans creators and keywords with the same code.
+  `field_normalize` imports them under the old names. `fair-ly-accurate>=0.9.0`.
+
 ## [0.42.1] - 2026-12-16
 
 ### Changed
