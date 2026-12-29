@@ -90,6 +90,35 @@ scripts/
 └── clean_stale_errors.py    # Remove stale error files with recoverable cached text
 ```
 
+### Harvest and Convert a Date Window (one GPU)
+
+`scripts/harvest_and_extract.py` runs the whole chain for posters published in a
+date window: list them on Zenodo and Figshare (paging past both APIs' 10,000-result
+cap), download each poster with its repository metadata, screen PDFs with
+PosterSentry, extract with poster2json, and merge. Every stage skips work already
+on disk, so rerunning the same command resumes.
+
+```bash
+# Posters never harvested before, through 2025
+python scripts/harvest_and_extract.py --root ~/poster-runs/backlog-le2025 \
+    --since 2000-01-01 --until 2025-12-31 --exclude-ids harvested_ids.txt
+
+# Everything published in 2026
+python scripts/harvest_and_extract.py --root ~/poster-runs/2026 \
+    --since 2026-01-01 --until 2026-12-31
+```
+
+- `--text-engine lightonocr` (default) or `pdfplumber` picks how poster2json reads the text.
+  Extraction runs in chunks (`--chunk`, default 50): text for the chunk, then one loaded
+  structuring model, so results land as each chunk finishes and an 8 GB card is enough.
+- `--exclude-ids` takes `repo:id` lines (`figshare:123`, `zenodo:456`) already harvested elsewhere.
+- `--gpu-lock FILE` lets two jobs share one GPU; each chunk holds the lock.
+- `--stages` runs part of the chain (`list,download,screen,extract,merge`), for example
+  a downloader and a converter as separate processes.
+
+The run directory holds `listing/`, `downloads/`, `metadata/`, `qc/sentry.tsv`,
+`extractions/` and, from `run_merge.py --root`, `converted/` and `merged/`.
+
 ### Architecture: Two-Phase Extraction
 
 **Phase 1 (CPU+GPU):** Extract raw text from all posters.
