@@ -76,3 +76,7 @@ ignore = ["E501"]
 
 
 
+
+[tool.hatch.metadata]
+# The sibling packages are installed from GitHub (git+https references).
+allow-direct-references = true

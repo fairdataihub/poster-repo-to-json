@@ -41,6 +41,16 @@ RAW_TEXT_DIR = Path("/home/james/corpus_output/extractions/_raw_text")
 CONVERTED_DIR = Path("/home/james/corpus_output/converted")
 MERGED_DIR = Path("/home/james/corpus_output/merged")
 
+
+def _use_root(root: Path):
+    """Point every stage at one self-contained run directory (see harvest_and_extract.py)."""
+    global METADATA_DIR, EXTRACTION_DIR, RAW_TEXT_DIR, CONVERTED_DIR, MERGED_DIR
+    METADATA_DIR = root / "metadata"
+    EXTRACTION_DIR = root / "extractions"
+    RAW_TEXT_DIR = EXTRACTION_DIR / "_raw_text"
+    CONVERTED_DIR = root / "converted"
+    MERGED_DIR = root / "merged"
+
 NUM_WORKERS = min(os.cpu_count() or 4, 12)
 
 
@@ -242,7 +252,12 @@ def main():
                         help="Skip phases 1-3, only run post-processing (phase 4)")
     parser.add_argument("--workers", type=int, default=NUM_WORKERS,
                         help=f"Number of parallel workers for phase 4 (default: {NUM_WORKERS})")
+    parser.add_argument("--root", type=Path, default=None,
+                        help="run directory holding metadata/ and extractions/; converted/ and "
+                             "merged/ are written there (default: the /home/james corpus layout)")
     args = parser.parse_args()
+    if args.root:
+        _use_root(args.root.expanduser())
 
     for d in (CONVERTED_DIR, MERGED_DIR):
         d.mkdir(parents=True, exist_ok=True)
