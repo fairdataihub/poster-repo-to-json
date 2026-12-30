@@ -165,6 +165,19 @@ def _gpu_lock(path):
     return held()
 
 
+def screened(root):
+    """Files PosterSentry has passed (from qc/sentry.tsv) plus downloaded images."""
+    tsv = root / "qc" / "sentry.tsv"
+    keep = set()
+    if tsv.exists():
+        with tsv.open(encoding="utf-8") as f:
+            keep = {row[0] for row in csv.reader(f, delimiter="\t") if len(row) >= 2 and row[1] == "1"}
+    files = [p for p in (root / "downloads").rglob("*")
+             if p.is_file() and p.suffix.lower() in POSTER_EXTS
+             and (p.suffix.lower() != ".pdf" or str(p) in keep)]
+    return sorted(files)
+
+
 def stage_extract(root, files, text_engine, chunk, gpu_lock=None):
     from poster2json.extract import extract_posters
 
@@ -220,8 +233,9 @@ def main():
     files = stage_screen(root) if "screen" in stages else []
     if "extract" in stages:
         if "screen" not in stages:
-            files = sorted(p for p in (root / "downloads").rglob("*")
-                           if p.is_file() and p.suffix.lower() in POSTER_EXTS)
+            # Screening runs elsewhere (its own process): extract only what it
+            # has passed, plus images, which PosterSentry does not screen.
+            files = screened(root)
         stage_extract(root, files, args.text_engine, args.chunk, args.gpu_lock)
     if "merge" in stages:
         stage_merge(root)
